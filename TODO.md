@@ -19,20 +19,18 @@
 - [x] 商品/变体/价格历史检查
 - [x] README / docs / TODO 文档整理
 - [x] 本地学习笔记 `LEARNING.local.md`（不提交）
+- [x] pytest 测试体系（解析、Pipeline、价格历史、IT之家基础）
+- [x] GitHub Actions 最小 CI（compileall + pytest，已添加，待首次推送后验证）
 
 ### 待办
 
 - [ ] 价格历史保留与清理策略
 - [ ] 价格历史异常变化告警
-- [ ] 测试体系
-  - [ ] 解析函数单元测试
-  - [ ] HTML/JSON fixture
-  - [ ] Pipeline 幂等测试
-  - [ ] 价格历史变更测试
-- [ ] CI/CD
-  - [ ] GitHub Actions 语法检查
-  - [ ] 测试
-  - [ ] Docker 构建验证
+- [ ] 扩展测试
+  - [ ] backup / check 脚本测试
+  - [ ] 覆盖率报告
+  - [ ] 更多 IT之家详情测试
+- [ ] Docker 构建 CI
 - [ ] Docker 多爬虫入口改造
   - [ ] 从固定 ithome 改为通用入口
   - [ ] 支持 scrapingcourse

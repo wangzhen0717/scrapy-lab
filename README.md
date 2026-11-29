@@ -37,12 +37,22 @@ scrapy-lab/
 ├── .dockerignore
 ├── .gitignore
 ├── requirements.txt
+├── requirements-dev.txt
+├── pytest.ini
 ├── scrapy.cfg
 ├── README.md
 ├── TODO.md
+├── .github/workflows/ci.yml
 ├── docs/
 │   ├── news_spiders.md
 │   └── ecommerce_spiders.md
+├── tests/
+│   ├── conftest.py
+│   ├── fixtures/
+│   ├── test_ithome_parsing.py
+│   ├── test_price_history.py
+│   ├── test_scrapingcourse_parsing.py
+│   └── test_scrapingcourse_pipelines.py
 ├── scripts/
 │   ├── check_scrapingcourse.py
 │   └── backup_db.py
@@ -181,6 +191,34 @@ data/backups/
 ```
 
 备份脚本使用 SQLite backup API，并执行 `integrity_check`。
+
+## 测试与 CI
+
+安装测试依赖：
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+运行测试：
+
+```bash
+python -m pytest
+```
+
+测试覆盖商品/变体解析、Pipeline 幂等、价格历史和 IT之家基础解析，全部离线运行，不访问真实站点。
+
+CI 配置：
+
+```text
+.github/workflows/ci.yml
+```
+
+在 push / PR 到 `main` 时自动执行：
+
+- 安装依赖
+- `compileall`
+- `pytest`
 
 ## 文档导航
 

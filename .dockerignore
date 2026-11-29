@@ -12,5 +12,13 @@ data/
 .DS_Store
 .env
 .env.*
+*.local.md
+tests/
+.github/
+docs/
+pytest.ini
+requirements-dev.txt
+README.md
+TODO.md
 Dockerfile
 .dockerignore
