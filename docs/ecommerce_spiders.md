@@ -27,6 +27,12 @@ scrapy crawl scrapingcourse -a max_pages=1 -a detail=1 -a detail_limit=7
 
 # 全量详情 + 变体
 scrapy crawl scrapingcourse -a detail=1
+
+# Docker
+docker run --rm \
+  -v "$(pwd)/data:/app/data" \
+  --user "$(id -u):$(id -g)" \
+  scrapy-lab:latest scrapingcourse -a max_pages=1 -a detail=1 -a detail_limit=7
 ```
 
 参数：
@@ -198,7 +204,6 @@ SQLite
 - 价格历史没有告警、可视化和自动清理。
 - 没有评论表、店铺表。
 - 当前站点是练习站，不能真实下单。
-- Docker 暂不支持该模块。
 - 暂无定时任务和监控告警。
 
 ### FAQ

@@ -20,7 +20,11 @@
 - [x] README / docs / TODO 文档整理
 - [x] 本地学习笔记 `LEARNING.local.md`（不提交）
 - [x] pytest 测试体系（解析、Pipeline、价格历史、IT之家基础）
-- [x] GitHub Actions 最小 CI（compileall + pytest，已添加，待首次推送后验证）
+- [x] GitHub Actions 最小 CI（compileall + pytest）
+- [x] Docker 多爬虫入口改造
+  - [x] 从固定 ithome 改为通用入口
+  - [x] 支持 scrapingcourse
+- [x] Docker build CI（docker build + scrapy list + 时区检查，待首次推送后验证）
 
 ### 待办
 
@@ -30,10 +34,6 @@
   - [ ] backup / check 脚本测试
   - [ ] 覆盖率报告
   - [ ] 更多 IT之家详情测试
-- [ ] Docker 构建 CI
-- [ ] Docker 多爬虫入口改造
-  - [ ] 从固定 ithome 改为通用入口
-  - [ ] 支持 scrapingcourse
 - [ ] 定时任务工程化
   - [ ] cron / systemd timer
   - [ ] flock 防并发
@@ -63,7 +63,7 @@
 - [x] 详情页
 - [x] 评分采集
 - [x] JSONL 输出
-- [x] Docker 运行（当前唯一支持的站点）
+- [x] Docker 运行
 
 #### 待办
 
@@ -100,7 +100,7 @@
 - [ ] 价格历史可视化
 - [ ] 评论表（站点有数据时）
 - [ ] 店铺表（站点有数据时）
-- [ ] Docker 支持
+- [x] Docker 支持
 - [ ] 定时采集
 - [ ] Redis 缓存最新状态（仅多实例时评估）
 - [ ] SCD / CDC 进阶方案（仅规模化时评估）

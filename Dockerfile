@@ -38,4 +38,5 @@ COPY . .
 
 RUN mkdir -p /app/data
 
-ENTRYPOINT ["scrapy", "crawl", "ithome"]
+ENTRYPOINT ["scrapy", "crawl"]
+CMD ["ithome"]

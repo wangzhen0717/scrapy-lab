@@ -36,3 +36,29 @@ jobs:
 
       - name: Run tests
         run: python -m pytest
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t scrapy-lab:ci .
+
+      - name: Smoke test spiders
+        run: docker run --rm --entrypoint scrapy scrapy-lab:ci list
+
+      - name: Smoke test entrypoint
+        run: docker run --rm scrapy-lab:ci --help
+
+      - name: Smoke test timezone
+        run: |
+          docker run --rm --entrypoint python scrapy-lab:ci -c "
+          from datetime import datetime, timedelta
+          offset = datetime.now().astimezone().utcoffset()
+          print(offset)
+          assert offset == timedelta(hours=8)
+          "

@@ -26,7 +26,7 @@
 | Scrapy | `scrapy==2.19.0` |
 | 数据存储 | IT之家 JSON Lines；ScrapingCourse SQLite |
 | 数据库 | `data/scrapy_lab.db` |
-| 部署 | Docker（当前仅支持 ithome） |
+| 部署 | Docker（支持 ithome / scrapingcourse） |
 | 调度 | 宿主机 cron / systemd timer（容器内不安装 cron） |
 
 ## 项目结构
@@ -120,24 +120,42 @@ data/scrapy_lab.db
 
 ### 4. Docker
 
-当前 Docker 入口固定为 ithome：
+镜像入口是通用的 `scrapy crawl`，默认 spider 为 ithome：
 
 ```dockerfile
-ENTRYPOINT ["scrapy", "crawl", "ithome"]
+ENTRYPOINT ["scrapy", "crawl"]
+CMD ["ithome"]
 ```
 
-因此：
+构建：
 
 ```bash
 docker build --progress=plain -t scrapy-lab:latest .
+```
 
+运行：
+
+```bash
+# 默认运行 ithome
 docker run --rm \
   -v "$(pwd)/data:/app/data" \
   --user "$(id -u):$(id -g)" \
-  scrapy-lab:latest -a date=2026-11-10
+  scrapy-lab:latest
+
+# 指定日期运行 ithome
+docker run --rm \
+  -v "$(pwd)/data:/app/data" \
+  --user "$(id -u):$(id -g)" \
+  scrapy-lab:latest ithome -a date=2026-11-10
+
+# 运行电商爬虫
+docker run --rm \
+  -v "$(pwd)/data:/app/data" \
+  --user "$(id -u):$(id -g)" \
+  scrapy-lab:latest scrapingcourse -a max_pages=1 -a detail=1 -a detail_limit=7
 ```
 
-ScrapingCourse 目前通过本地 Scrapy 命令运行，待多爬虫入口改造后再统一接入 Docker。
+注意：旧写法 `scrapy-lab:latest -a date=...` 需要改成 `scrapy-lab:latest ithome -a date=...`。
 
 时区验证：
 
@@ -220,6 +238,13 @@ CI 配置：
 - `compileall`
 - `pytest`
 
+在 push 到 `main` 或手动触发时，额外执行：
+
+- `docker build`
+- 镜像内 `scrapy list`
+- 入口帮助检查
+- 时区检查
+
 ## 文档导航
 
 - [新闻资讯模块](docs/news_spiders.md)
@@ -228,12 +253,11 @@ CI 配置：
 
 ## 已知限制
 
-- Docker 当前只支持 ithome。
 - ScrapingCourse 是练习站，不是真实运营电商站，不能真实下单。
 - 没有变体生命周期/软删除。
 - 价格历史暂无告警、可视化和自动清理。
 - 暂无评论表、店铺表。
-- 暂无定时任务、监控告警和 CI/CD。
+- 暂无定时任务和监控告警。
 
 ## 合规与免责声明
 

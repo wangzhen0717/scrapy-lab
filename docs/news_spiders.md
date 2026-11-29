@@ -27,6 +27,12 @@ scrapy crawl ithome
 
 # 限制进入详情页的条数，便于调试
 scrapy crawl ithome -a date=2026-11-10 -a limit=10
+
+# Docker
+docker run --rm \
+  -v "$(pwd)/data:/app/data" \
+  --user "$(id -u):$(id -g)" \
+  scrapy-lab:latest ithome -a date=2026-11-10
 ```
 
 ### 输出
@@ -90,7 +96,6 @@ data/ithome_<YYYY-MM-DD>.jsonl
 
 ### 已知限制
 
-- Docker 当前入口固定为 ithome，因此 Docker 只支持该模块。
 - IT之家仍使用 JSONL，尚未迁入 SQLite。
 - 暂无定时任务和失败告警。
 
