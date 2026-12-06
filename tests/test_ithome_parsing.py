@@ -1,3 +1,5 @@
+"""IT之家列表页、详情页和评分解析测试。"""
+
 from scrapy.http import Request
 
 from scrapy_lab.items import IthomeItem

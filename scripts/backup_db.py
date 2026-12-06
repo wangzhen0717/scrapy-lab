@@ -45,6 +45,7 @@ DEFAULT_KEEP = 5
 
 
 def parse_args():
+    """解析备份命令行参数。"""
     parser = argparse.ArgumentParser(description="SQLite 数据库备份工具")
     parser.add_argument(
         "--db",
@@ -71,16 +72,19 @@ def parse_args():
 
 
 def connect_readonly(db_path: Path):
+    """以只读模式连接 SQLite 数据库。"""
     # 只读连接：备份过程不修改源库，也避免误操作
     uri = f"file:{quote(str(db_path.resolve()))}?mode=ro"
     return sqlite3.connect(uri, uri=True, timeout=5)
 
 
 def sanitize_label(label: str) -> str:
+    """把标签清理成只包含字母、数字、下划线和短横线的安全片段。"""
     return re.sub(r"[^0-9A-Za-z_-]+", "_", label).strip("_")
 
 
 def build_backup_path(db_path: Path, backup_dir: Path, label: str) -> Path:
+    """生成带时间戳和可选标签的备份文件路径。"""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     parts = [db_path.stem, timestamp]
     if label:
@@ -95,6 +99,7 @@ def build_backup_path(db_path: Path, backup_dir: Path, label: str) -> Path:
 
 
 def table_counts(conn) -> dict:
+    """统计数据库中商品表和变体表的行数。"""
     tables = {
         row[0]
         for row in conn.execute(
@@ -111,6 +116,7 @@ def table_counts(conn) -> dict:
 
 
 def cleanup_old_backups(backup_dir: Path, prefix: str, keep: int):
+    """按保留数量删除最旧的备份文件。"""
     if keep <= 0:
         return []
     backups = sorted(
@@ -125,6 +131,7 @@ def cleanup_old_backups(backup_dir: Path, prefix: str, keep: int):
 
 
 def main():
+    """执行数据库备份、完整性检查和保留策略。"""
     args = parse_args()
 
     if args.keep < 0:

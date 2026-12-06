@@ -18,23 +18,30 @@ from scrapy_lab.items import ProductItem, ProductVariantItem
 
 
 class ScrapyLabPipeline:
+    """默认空 Pipeline，保留 Scrapy 新建项目模板。"""
+
     def process_item(self, item, spider):
+        """默认空处理，原样返回 Item。"""
         return item
 
 
 class ProductsSQLitePipeline:
+    """将 ProductItem 写入 scrapingcourse_products 商品表。"""
     ENTITY = "products"
 
     def __init__(self, db_path):
+        """初始化数据库路径和连接占位。"""
         self.db_path = db_path
         self.conn = None
         self.table = None
 
     @classmethod
     def from_crawler(cls, crawler):
+        """从 Scrapy 配置读取 SQLite 数据库路径。"""
         return cls(crawler.settings.get("SQLITE_DB_PATH", "data/scrapy_lab.db"))
 
     def open_spider(self, spider):
+        """创建数据库连接、表和索引，并提交初始化。"""
         self.table = self._table_name(spider.name)
         db_file = Path(self.db_path)
         db_file.parent.mkdir(parents=True, exist_ok=True)
@@ -68,6 +75,7 @@ class ProductsSQLitePipeline:
         spider.logger.info("SQLite 已连接：%s（表：%s）", db_file, self.table)
 
     def process_item(self, item, spider):
+        """将 ProductItem 清洗后 upsert 到商品表。"""
         if not isinstance(item, ProductItem):
             return item
 
@@ -97,6 +105,7 @@ class ProductsSQLitePipeline:
         )
 
         try:
+            # detail_url 是唯一键；重复运行执行 upsert
             self.conn.execute(
                 f'''
                 INSERT INTO "{self.table}" (
@@ -136,11 +145,13 @@ class ProductsSQLitePipeline:
         return item
 
     def close_spider(self, spider):
+        """提交事务并关闭数据库连接。"""
         if self.conn is not None:
             self.conn.commit()
             self.conn.close()
 
     def _table_name(self, spider_name):
+        """根据 spider.name 生成平台表名并校验合法性。"""
         prefix = re.sub(r"[^0-9A-Za-z_]", "_", spider_name)
         if not re.fullmatch(r"[A-Za-z_][0-9A-Za-z_]*", prefix):
             raise ValueError(f"非法表名前缀：{spider_name!r}")
@@ -148,18 +159,22 @@ class ProductsSQLitePipeline:
 
 
 class VariantsSQLitePipeline:
+    """将 ProductVariantItem 写入 scrapingcourse_variants 变体表。"""
     ENTITY = "variants"
 
     def __init__(self, db_path):
+        """初始化数据库路径和连接占位。"""
         self.db_path = db_path
         self.conn = None
         self.table = None
 
     @classmethod
     def from_crawler(cls, crawler):
+        """从 Scrapy 配置读取 SQLite 数据库路径。"""
         return cls(crawler.settings.get("SQLITE_DB_PATH", "data/scrapy_lab.db"))
 
     def open_spider(self, spider):
+        """创建数据库连接、表和索引，并提交初始化。"""
         self.table = self._table_name(spider.name)
         db_file = Path(self.db_path)
         db_file.parent.mkdir(parents=True, exist_ok=True)
@@ -197,6 +212,7 @@ class VariantsSQLitePipeline:
         spider.logger.info("SQLite 已连接：%s（表：%s）", db_file, self.table)
 
     def process_item(self, item, spider):
+        """将 ProductVariantItem 清洗后 upsert 到变体表。"""
         if not isinstance(item, ProductVariantItem):
             return item
 
@@ -230,6 +246,7 @@ class VariantsSQLitePipeline:
         )
 
         try:
+            # (product_url, variation_id) 唯一；重复运行只更新
             self.conn.execute(
                 f'''
                 INSERT INTO "{self.table}" (
@@ -274,11 +291,13 @@ class VariantsSQLitePipeline:
         return item
 
     def close_spider(self, spider):
+        """提交事务并关闭数据库连接。"""
         if self.conn is not None:
             self.conn.commit()
             self.conn.close()
 
     def _table_name(self, spider_name):
+        """根据 spider.name 生成平台表名并校验合法性。"""
         prefix = re.sub(r"[^0-9A-Za-z_]", "_", spider_name)
         if not re.fullmatch(r"[A-Za-z_][0-9A-Za-z_]*", prefix):
             raise ValueError(f"非法表名前缀：{spider_name!r}")
@@ -286,6 +305,7 @@ class VariantsSQLitePipeline:
 
     @staticmethod
     def _json_or_none(value):
+        """将 dict/list 序列化为 JSON 字符串，其他值原样返回。"""
         if isinstance(value, (dict, list)):
             return json.dumps(value, ensure_ascii=False)
         return value
@@ -304,15 +324,18 @@ class PriceHistorySQLitePipeline:
     ENTITY = "price_history"
 
     def __init__(self, db_path):
+        """初始化数据库路径和连接占位。"""
         self.db_path = db_path
         self.conn = None
         self.table = None
 
     @classmethod
     def from_crawler(cls, crawler):
+        """从 Scrapy 配置读取 SQLite 数据库路径。"""
         return cls(crawler.settings.get("SQLITE_DB_PATH", "data/scrapy_lab.db"))
 
     def open_spider(self, spider):
+        """创建数据库连接、表和索引，并提交初始化。"""
         self.table = self._table_name(spider.name)
         db_file = Path(self.db_path)
         db_file.parent.mkdir(parents=True, exist_ok=True)
@@ -352,6 +375,7 @@ class PriceHistorySQLitePipeline:
         spider.logger.info("SQLite 已连接：%s（表：%s）", db_file, self.table)
 
     def process_item(self, item, spider):
+        """按商品/变体状态变化写入价格历史；无变化则跳过。"""
         adapter = ItemAdapter(item)
 
         if isinstance(item, ProductItem):
@@ -410,6 +434,7 @@ class PriceHistorySQLitePipeline:
         )
 
         try:
+            # 只在状态变化时追加历史，避免重复快照
             self.conn.execute(
                 f'''
                 INSERT INTO "{self.table}" (
@@ -435,11 +460,13 @@ class PriceHistorySQLitePipeline:
         return item
 
     def close_spider(self, spider):
+        """提交事务并关闭数据库连接。"""
         if self.conn is not None:
             self.conn.commit()
             self.conn.close()
 
     def _latest_hash(self, product_url, variation_id):
+        """查询该商品或变体最近一条价格历史的 state_hash。"""
         if variation_id is None:
             row = self.conn.execute(
                 f'select state_hash from "{self.table}" '
@@ -458,6 +485,7 @@ class PriceHistorySQLitePipeline:
 
     @staticmethod
     def _state_hash(price, regular_price, currency, is_in_stock, stock_quantity):
+        """根据价格、币种和库存状态计算稳定的状态指纹。"""
         payload = json.dumps(
             {
                 "price": price,
@@ -473,6 +501,7 @@ class PriceHistorySQLitePipeline:
 
     @staticmethod
     def _stock_from_status(status):
+        """把库存状态文本转换成 1、0 或 None。"""
         if status == "In stock":
             return 1
         if status == "Out of stock":
@@ -480,6 +509,7 @@ class PriceHistorySQLitePipeline:
         return None
 
     def _table_name(self, spider_name):
+        """根据 spider.name 生成平台表名并校验合法性。"""
         prefix = re.sub(r"[^0-9A-Za-z_]", "_", spider_name)
         if not re.fullmatch(r"[A-Za-z_][0-9A-Za-z_]*", prefix):
             raise ValueError(f"非法表名前缀：{spider_name!r}")

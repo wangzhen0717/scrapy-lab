@@ -1,3 +1,5 @@
+"""价格/库存历史 Pipeline 的变化检测测试。"""
+
 import sqlite3
 
 from scrapy_lab.items import ProductItem, ProductVariantItem

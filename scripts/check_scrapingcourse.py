@@ -29,6 +29,7 @@ IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 def parse_args():
+    """解析命令行参数。"""
     parser = argparse.ArgumentParser(
         description="只读检查 ScrapingCourse 商品数据质量"
     )
@@ -46,6 +47,7 @@ def parse_args():
 
 
 def connect_readonly(db_path: Path):
+    """以只读模式连接 SQLite 数据库。"""
     if not db_path.exists():
         print(f"数据库不存在：{db_path}")
         print("请先运行采集，例如：")
@@ -58,6 +60,7 @@ def connect_readonly(db_path: Path):
 
 
 def table_exists(conn, table: str) -> bool:
+    """判断指定表是否存在于数据库中。"""
     row = conn.execute(
         "select 1 from sqlite_master where type = 'table' and name = ?",
         (table,),
@@ -66,6 +69,7 @@ def table_exists(conn, table: str) -> bool:
 
 
 def list_tables(conn):
+    """列出数据库中的表名。"""
     return [
         row[0]
         for row in conn.execute(
@@ -75,10 +79,12 @@ def list_tables(conn):
 
 
 def scalar(conn, sql):
+    """执行单值查询。"""
     return conn.execute(sql).fetchone()[0]
 
 
 def print_rows(rows, empty_text="无"):
+    """按行打印查询结果。"""
     rows = list(rows)
     if not rows:
         print(empty_text)
@@ -88,6 +94,7 @@ def print_rows(rows, empty_text="无"):
 
 
 def check_variants(conn, products_table, variants_table, issues):
+    """检查变体表并追加发现的问题。"""
     vt = f'"{variants_table}"'
     pt = f'"{products_table}"'
     stats = {
@@ -295,6 +302,7 @@ def check_variants(conn, products_table, variants_table, issues):
 
 
 def check_price_history(conn, products_table, variants_table, history_table, issues):
+    """检查价格历史表并追加发现的问题。"""
     ht = f'"{history_table}"'
     pt = f'"{products_table}"'
     vt = f'"{variants_table}"' if variants_table else None
@@ -486,6 +494,7 @@ def check_price_history(conn, products_table, variants_table, history_table, iss
 
 
 def main():
+    """执行商品、变体和价格历史检查并打印报告。"""
     args = parse_args()
 
     if not IDENTIFIER_RE.fullmatch(args.table):

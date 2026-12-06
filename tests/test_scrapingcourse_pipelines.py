@@ -1,3 +1,5 @@
+"""商品和变体 SQLite Pipeline 测试。"""
+
 import json
 import sqlite3
 

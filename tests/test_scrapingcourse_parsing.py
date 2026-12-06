@@ -1,3 +1,5 @@
+"""ScrapingCourse 列表页和详情页解析测试。"""
+
 import html
 import json
 

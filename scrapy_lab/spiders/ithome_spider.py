@@ -11,10 +11,12 @@ from scrapy_lab.items import IthomeItem
 
 
 def ithome_uri_params(params, spider):
+    """向 Feed URI 参数中注入 target_date。"""
     return {**params, "date": spider.target_date}
 
 
 class IthomeSpider(scrapy.Spider):
+    """IT之家按日新闻爬虫，采集列表、详情和文章评分。"""
     name = "ithome"
     allowed_domains = ["ithome.com"]
 
@@ -31,6 +33,7 @@ class IthomeSpider(scrapy.Spider):
     }
 
     def __init__(self, date=None, limit=None, *args, **kwargs):
+        """校验 date 参数并初始化计数器。"""
         super().__init__(*args, **kwargs)
         if date:
             try:
@@ -46,16 +49,19 @@ class IthomeSpider(scrapy.Spider):
         self.detail_count = 0
 
     async def start(self):
+        """Scrapy 2.19 的异步入口，转调 start_requests。"""
         for request in self.start_requests():
             yield request
 
     def start_requests(self):
+        """按目标日期请求 IT之家滚动新闻按日页面。"""
         url = f"https://www.ithome.com/list/{self.target_date}.html"
         yield scrapy.Request(
             url=url, callback=self.parse, headers=self.headers, dont_filter=True
         )
 
     def parse(self, response):
+        """解析按日列表，按日期过滤、排除购物链接并去重。"""
         # 按日页面使用滚动新闻列表，<i> 为发布时间，可用于过滤跨日推广条目
         items = response.xpath(
             '//div[@id="list"]//ul[contains(concat(" ", normalize-space(@class), " "), " datel ")]/li'
@@ -93,9 +99,11 @@ class IthomeSpider(scrapy.Spider):
         self._print_list_summary()
 
     def _print_list_summary(self):
+        """打印当天列表采集摘要。"""
         print(f"\n[列表页] 当天新闻总数：{self.list_count}，进入详情页：{self.detail_count}\n")
 
     def parse_detail(self, response):
+        """解析新闻详情页并请求文章评分。"""
         content_selector = response.xpath('//div[@id="paragraph"]')
         content_selector = content_selector[0] if content_selector else None
 
@@ -158,6 +166,7 @@ class IthomeSpider(scrapy.Spider):
             yield IthomeItem(**item)
 
     def parse_grade(self, response):
+        """解析评分接口，补充 article_value 和 rating_count。"""
         item = response.meta["item"]
         article_value = None
         rating_count = 0
@@ -184,12 +193,14 @@ class IthomeSpider(scrapy.Spider):
         yield IthomeItem(**item)
 
     def parse_grade_error(self, failure):
+        """评分请求失败时保留新闻数据并使用默认评分。"""
         item = failure.request.meta.get("item", {})
         item["article_value"] = None
         item["rating_count"] = 0
         yield IthomeItem(**item)
 
     def _extract_content(self, content_selector):
+        """提取正文段落文本。"""
         if content_selector is None:
             return ""
 
@@ -207,6 +218,7 @@ class IthomeSpider(scrapy.Spider):
         return re.sub(r"\s+", " ", text).strip()
 
     def _extract_media(self, response, content_selector):
+        """提取正文图片和视频链接。"""
         images = []
         videos = []
         seen = set()
