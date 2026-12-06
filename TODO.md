@@ -24,20 +24,24 @@
 - [x] Docker 多爬虫入口改造
   - [x] 从固定 ithome 改为通用入口
   - [x] 支持 scrapingcourse
-- [x] Docker build CI（docker build + scrapy list + 时区检查，待首次推送后验证）
+- [x] Docker build CI（docker build + scrapy list + 时区检查，已验证）
 
 ### 待办
 
+- [ ] Scrapy 2.19 弃用警告迁移（升级 Scrapy 前必须完成）
+  - [ ] Pipeline / Middleware 去掉必填 `spider` 参数，改为保存 crawler 并使用 `crawler.spider`
+  - [ ] IT之家 `FEED_URI` / `FEED_FORMAT` 迁移到 `FEEDS`
+  - [ ] 验证 JSONL 输出路径、Pipeline 行为和测试结果不变
 - [ ] 价格历史保留与清理策略
 - [ ] 价格历史异常变化告警
 - [ ] 扩展测试
   - [ ] backup / check 脚本测试
   - [ ] 覆盖率报告
   - [ ] 更多 IT之家详情测试
-- [ ] 定时任务工程化
-  - [ ] cron / systemd timer
-  - [ ] flock 防并发
-  - [ ] 日志与失败重试
+- [x] 定时任务工程化
+  - [x] cron / systemd timer
+  - [x] flock 防并发
+  - [x] 日志与失败重试
 - [ ] 监控与告警
   - [ ] 任务成功/失败
   - [ ] 采集条数
@@ -70,7 +74,7 @@
 - [ ] JSONL schema 版本标记
 - [ ] 采集结果校验（文件存在、行数大于 0）
 - [ ] 跨次运行去重策略
-- [ ] IT之家定时任务
+- [x] IT之家定时任务
 - [ ] 数据质量脚本（新闻侧）
 - [ ] 是否迁入 SQLite 的评估
 
@@ -91,6 +95,7 @@
 - [x] 详情字段 COALESCE 防覆盖
 - [x] 商品/变体数据质量检查
 - [x] 价格历史检查
+- [x] 手动全量采集验证
 
 #### 待办
 

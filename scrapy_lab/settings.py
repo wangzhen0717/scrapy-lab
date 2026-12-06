@@ -24,3 +24,10 @@ RANDOMIZE_DOWNLOAD_DELAY = True
 DOWNLOADER_MIDDLEWARES = {
     "scrapy_lab.middlewares.RandomUserAgentMiddleware": 400,
 }
+
+# 批处理运行不需要远程控制扩展
+# 关闭 REMOTE_CONTROL 可避免容器内写 /.local/state 报错
+REMOTE_CONTROL_ENABLED = False
+
+# 批处理运行不需要 telnet 调试控制台
+TELNETCONSOLE_ENABLED = False
