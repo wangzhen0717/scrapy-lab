@@ -94,10 +94,26 @@ data/ithome_<YYYY-MM-DD>.jsonl
 - 跨日推广条目会按发布时间过滤。
 - 购物链接会被排除，只保留新闻正文。
 
+### 数据质量检查
+
+```bash
+python3 scripts/check_ithome.py --date 2026-12-06
+```
+
+检查内容：
+
+- JSONL 文件是否存在
+- 文件是否为空
+- 是否是合法 JSON
+- 条数是否低于阈值
+- URL 是否重复
+- `url` / `title` / `publish_time` / `content` 是否为空
+
 ### 已知限制
 
 - IT之家仍使用 JSONL，尚未迁入 SQLite。
-- 暂无定时任务和失败告警。
+- IT之家已配置宿主机 cron，每天采集前一天数据。
+- 暂无失败告警。
 
 ### FAQ
 

@@ -15,6 +15,7 @@
 ### 已完成
 
 - [x] 数据质量检查脚本 `scripts/check_scrapingcourse.py`
+- [x] IT之家数据质量检查脚本 `scripts/check_ithome.py`
 - [x] SQLite 备份脚本 `scripts/backup_db.py`
 - [x] 商品/变体/价格历史检查
 - [x] README / docs / TODO 文档整理
@@ -72,10 +73,10 @@
 #### 待办
 
 - [ ] JSONL schema 版本标记
-- [ ] 采集结果校验（文件存在、行数大于 0）
+- [x] 采集结果校验（文件存在、行数大于 0）
 - [ ] 跨次运行去重策略
 - [x] IT之家定时任务
-- [ ] 数据质量脚本（新闻侧）
+- [x] 数据质量脚本（新闻侧）
 - [ ] 是否迁入 SQLite 的评估
 
 ---

@@ -14,6 +14,7 @@
 - SQLite 商品表、变体表、价格/库存历史表。
 - 幂等 upsert，支持重复运行。
 - 空响应重试、超时重试和 AutoThrottle 节流。
+- IT之家 JSONL 数据质量检查脚本。
 - 商品/变体/价格历史数据质量检查脚本。
 - SQLite 备份脚本，支持完整性检查和保留策略。
 - Docker 镜像构建优化：国内 apt/PyPI 镜像、仅 wheel、固定时区。
@@ -54,6 +55,7 @@ scrapy-lab/
 │   ├── test_scrapingcourse_parsing.py
 │   └── test_scrapingcourse_pipelines.py
 ├── scripts/
+│   ├── check_ithome.py
 │   ├── check_scrapingcourse.py
 │   └── backup_db.py
 ├── data/                       # 采集结果、SQLite、备份（不纳入版本控制）
@@ -189,10 +191,14 @@ SQLite 数据库：`data/scrapy_lab.db`
 ### 数据质量检查
 
 ```bash
+# IT之家：检查按日 JSONL
+.venv/bin/python scripts/check_ithome.py --date 2026-12-06
+
+# 电商：检查 SQLite 商品、变体和价格历史
 .venv/bin/python scripts/check_scrapingcourse.py
 ```
 
-检查商品表、变体表和价格历史表，输出“需要关注”和“需人工确认”两类信息。
+IT之家检查脚本会检查文件是否存在、是否为空、JSON 是否合法、条数是否低于阈值，以及 URL、标题、正文等关键字段。电商检查脚本会输出“需要关注”和“需人工确认”两类信息。
 
 ### 数据库备份
 
@@ -257,7 +263,7 @@ CI 配置：
 - 没有变体生命周期/软删除。
 - 价格历史暂无告警、可视化和自动清理。
 - 暂无评论表、店铺表。
-- 暂无定时任务和监控告警。
+- IT之家已配置宿主机 cron；暂无监控告警。
 
 ## 合规与免责声明
 
