@@ -19,6 +19,7 @@ data/
 tests/
 .github/
 docs/
+deploy/
 pytest.ini
 requirements-dev.txt
 README.md

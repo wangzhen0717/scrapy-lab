@@ -58,6 +58,13 @@ scrapy-lab/
 │   ├── check_ithome.py
 │   ├── check_scrapingcourse.py
 │   └── backup_db.py
+├── deploy/
+│   ├── run_ithome.sh
+│   ├── backup_db.sh
+│   ├── run_scrapingcourse_manual.sh
+│   ├── logrotate.conf
+│   ├── crontab.example
+│   └── README.md
 ├── data/                       # 采集结果、SQLite、备份（不纳入版本控制）
 └── scrapy_lab/
     ├── settings.py
@@ -255,6 +262,7 @@ CI 配置：
 
 - [新闻资讯模块](docs/news_spiders.md)
 - [电商模块](docs/ecommerce_spiders.md)
+- [服务器部署脚本模板](deploy/README.md)
 - [后续演进路线](TODO.md)
 
 ## 已知限制
